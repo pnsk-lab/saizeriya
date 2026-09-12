@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "db0": "latest",
-    "saizeriya.js": "file:../../packages/client",
+    "saizeriya.js": "workspace:*",
     "unstorage": "latest"
   },
   "devDependencies": {

@@ -13,22 +13,24 @@ This repository includes a saizeriya-compatible server, client library, and clie
 
 ## Setup
 
-Node.js 24 以降と npm 11 以降が必要です。
-
 ```bash
-npm install
+bun i
 ```
 
 ### Docker-free
 
-```bash
-npm run build # packages/client と Betterzeriya をビルド
-npm start
+```
+bun install
+bun run build # build packages/client & betterzeriya
+bun run start # node apps/betterzeriya/build
 ```
 
 ## Compatible Server
 
-この互換サーバーだけは現在 Bun API を使用しています。Betterzeriya アプリ自体は Node.js で実行できます。
+```bash
+cd packages/server
+bun dev
+```
 
 You can see the dashboard at `/dashboard`.
 
@@ -37,22 +39,22 @@ You can see the dashboard at `/dashboard`.
 A saizeriya client library written in JS/TS.
 
 ```bash
-npm install saizeriya.js
+bun add saizeriya.js
 ```
 
 And this includes CLI.
 
 ```bash
-npx saizeriya.js
+bunx saizeriya.js
 # or
-npm install --global saizeriya.js
+bun add -g saizeriya.js
 saizeriya --help
 ```
 
 ## Agent Skills
 
 ```bash
-npx skills add pnsk-lab/saizeriya/skills
+bunx skills add pnsk-lab/saizeriya/skills
 ```
 
 With agent skills, you can order dishes with AI Agents such as Claude Code and Codex.
@@ -62,7 +64,8 @@ With agent skills, you can order dishes with AI Agents such as Claude Code and C
 Betterzeriya is a 3rd-party client for saizeriya, with better UX and performance.
 
 ```bash
-npm run dev
+cd apps/betterzeriya
+bun dev
 ```
 
 ### Usage
@@ -95,18 +98,19 @@ Use a different host port by changing the left side of `-p`. For example,
 
 ### Docker-free
 
-```bash
-npm install
-npm run betterzeriya:build
-npm run betterzeriya:start
+```
+bun install
+bun run betterzeriya:build # build packages/client & betterzeriya
+bun run betterzeriya:start # node apps/betterzeriya/build
 ```
 
 ### Deploy to Cloudflare Workers
 
 ```bash
-npm install
-CLOUDFLARE=1 npm run --workspace=betterzeriya build
-npx wrangler deploy --cwd apps/betterzeriya
+bun i
+cd apps/betterzeriya
+CLOUDFLARE=1 bun run build
+wrangler deploy
 ```
 
 ### Deploy to Cloudflare Pages
@@ -114,9 +118,11 @@ npx wrangler deploy --cwd apps/betterzeriya
 #### Via Wrangler CLI
 
 ```bash
-npm install
-CLOUDFLARE=1 npm run --workspace=betterzeriya build
-npx wrangler pages deploy apps/betterzeriya/.svelte-kit/cloudflare
+bun i
+bun run betterzeriya:deploy:pages
+# or step by step:
+#   bun run betterzeriya:build:pages
+#   bun run --cwd apps/betterzeriya deploy:pages
 ```
 
 The first run will prompt you to create a Pages project. Subsequent deploys reuse it.
@@ -124,8 +130,8 @@ The first run will prompt you to create a Pages project. Subsequent deploys reus
 To preview locally with the Pages runtime:
 
 ```bash
-CLOUDFLARE=1 npm run --workspace=betterzeriya build
-npm run --workspace=betterzeriya preview:pages
+bun run betterzeriya:build:pages
+bun run --cwd apps/betterzeriya preview:pages
 ```
 
 ### Deploy to Vercel
@@ -134,15 +140,15 @@ Use the repository root as the Vercel project root. The included `vercel.json`
 installs dependencies with Bun and builds Betterzeriya with the Vercel adapter.
 
 ```bash
-npm install
-npm run betterzeriya:build:vercel
+bun i
+bun run betterzeriya:build:vercel
 ```
 
 For CLI deployment:
 
 ```bash
-npx vercel
-npx vercel --prod
+bunx vercel
+bunx vercel --prod
 ```
 
 For Git deployment, import the repository in Vercel and keep the project root at

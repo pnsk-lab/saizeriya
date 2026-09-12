@@ -1,22 +1,22 @@
-FROM node:24-alpine AS deps
+FROM oven/bun:1 AS deps
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+COPY package.json bun.lock ./
 COPY apps/betterzeriya/package.json apps/betterzeriya/package.json
 COPY apps/betterzeriya-server/package.json apps/betterzeriya-server/package.json
 COPY packages/client/package.json packages/client/package.json
 COPY packages/server/package.json packages/server/package.json
 
-RUN npm ci
+RUN bun install --frozen-lockfile
 
 FROM deps AS build
 
 COPY . .
 
-RUN npm run --workspace=saizeriya.js build
-RUN npm run --workspace=betterzeriya build
-RUN NODE=1 NITRO_PRESET=node-server npm run --workspace=betterzeriya-server build
+RUN bun run --cwd packages/client build
+RUN bun run --cwd apps/betterzeriya build
+RUN cd apps/betterzeriya-server && NODE=1 NITRO_PRESET=node-server bun nitro build
 
 FROM node:24-alpine AS runtime
 

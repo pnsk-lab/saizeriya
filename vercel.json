@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci",
-  "buildCommand": "npm run betterzeriya:build:vercel"
+  "installCommand": "bun install --frozen-lockfile",
+  "buildCommand": "bun run betterzeriya:build:vercel"
 }
