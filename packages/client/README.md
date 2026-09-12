@@ -20,10 +20,12 @@ npx saizeriya.js help
 bunx saizeriya.js help
 ```
 
-Start a named session from a QR URL:
+Start a named session from a QR URL. Saizeriya 2/3 uses the default mode;
+Saizeriya 4 should use browser mode, which supplies the required mobile viewport:
 
 ```bash
 npx saizeriya.js start lunch "https://example.com/saizeriya3/qr" --people 2
+npx saizeriya.js start lunch "https://example.com/saizeriya4/?session-token" --browser
 ```
 
 The CLI stores session snapshots in `~/.saizeriya-cli/sessions.json` by default. Set `SAIZERIYA_CLI_HOME` to use another directory.

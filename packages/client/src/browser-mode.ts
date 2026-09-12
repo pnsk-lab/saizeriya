@@ -16,7 +16,7 @@ import { createQueueLocker } from './utils/queue-locker'
 type BrowserPageKind = ClientState['pageKind']
 
 interface LocatorLike {
-  click(options?: { timeout?: number }): Promise<void>
+  click(options?: { force?: boolean; timeout?: number }): Promise<void>
   count(): Promise<number>
   fill(value: string, options?: { timeout?: number }): Promise<void>
   first(): LocatorLike
@@ -189,6 +189,37 @@ export const createBrowserLaunchOptions = (options: LaunchOptions = {}): LaunchO
   }
 }
 
+const isSaizeriya4URL = (url: string) => {
+  try {
+    return new URL(url).pathname.startsWith('/saizeriya4/')
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Saizeriya4 intentionally serves its order UI only to a portrait mobile
+ * viewport. Keep caller-supplied options authoritative for custom devices.
+ */
+export const createBrowserContextOptions = (
+  qrURLSource: string,
+  options: BrowserContextOptions = {},
+): BrowserContextOptions => {
+  if (!isSaizeriya4URL(qrURLSource)) {
+    return options
+  }
+
+  return {
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+    ...options,
+  }
+}
+
 const assertItemCode = (code: string) => {
   if (!/^\d{4}$/.test(code)) {
     throw new Error('Item code must be 4 digits')
@@ -231,7 +262,9 @@ export const createBrowserClient = async ({
     const browser =
       providedBrowser ??
       (await (await loadPlaywright()).chromium.launch(createBrowserLaunchOptions(launchOptions)))
-    const context = await browser.newContext(contextOptions)
+    const context = await browser.newContext(
+      createBrowserContextOptions(qrURLSource, contextOptions),
+    )
     owned.browser = providedBrowser ? undefined : browser
     owned.context = context
     page = await context.newPage()
@@ -270,8 +303,8 @@ export const createBrowserClient = async ({
   const updateFromParser = (parsed: PageParser) => {
     state.nextId = parsed.getNextActionId()
     state.baseURL = state.baseURL || ''
-    state.shopId = parsed.getShopId()
-    state.tableNo = parsed.getTableNo()
+    state.shopId = parsed.getOptionalShopId() ?? state.shopId
+    state.tableNo = parsed.getOptionalTableNo() ?? state.tableNo
     state.token = parsed.getToken() ?? state.token
     state.sessionId = parsed.getSessionId() ?? state.sessionId
     state.pageKind = parsed.getPageKind()
@@ -373,7 +406,10 @@ export const createBrowserClient = async ({
     if (!button) {
       return false
     }
-    await button.click()
+    // Saizeriya4 keeps the entered code above its jQuery dialog. The dialog
+    // remains the active control, but Playwright's pointer hit test sees that
+    // code label first; force avoids treating this visual overlap as a failure.
+    await button.click({ force: true })
     await page.waitForTimeout(50)
     await waitForReady()
     return true
@@ -583,7 +619,22 @@ export const createBrowserClient = async ({
   }
 
   await page.goto(qrURLSource, { waitUntil: 'domcontentloaded' })
-  await waitForReady()
+  try {
+    await waitForReady()
+  } catch (error) {
+    const pageText = await page.evaluate(() => document.body.innerText).catch(() => '')
+    await owned.context?.close().catch(() => {})
+    await owned.browser?.close().catch(() => {})
+    if (/接続が切断されました|connection.+(?:lost|closed|disconnected)/i.test(pageText)) {
+      throw new Error(
+        'The Saizeriya ordering session has expired. Scan a fresh QR code and try again.',
+        {
+          cause: error,
+        },
+      )
+    }
+    throw error
+  }
   const formAction = await page.locator('#frm_ctrl').getAttribute('action')
   state.baseURL = new URL(formAction ?? './', page.url()).toString().replace(/\?.*$/, '')
 
@@ -658,6 +709,7 @@ export const createBrowserClient = async ({
   const goToCart = async () =>
     await locker(async () => {
       await ensurePage('main')
+      await refreshState()
       return getState()
     })
 

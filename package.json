@@ -7,16 +7,16 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "vp run -w betterzeriya:dev",
-    "dev:app": "bun run --cwd apps/betterzeriya dev",
-    "dev:app-server": "bun run --cwd apps/betterzeriya-server dev",
-    "betterzeriya:build": "bun run --cwd packages/client build && bun run --cwd apps/betterzeriya build && NODE=1 bun run --cwd apps/betterzeriya-server build",
-    "betterzeriya:build:node": "bun run --cwd packages/client build && NODE=1 bun run --cwd apps/betterzeriya build && NODE=1 bun run --cwd apps/betterzeriya-server build",
-    "betterzeriya:build:vercel": "bun run --cwd packages/client build && cd apps/betterzeriya && VERCEL=1 bun run build && mkdir -p ../../.vercel && rm -rf ../../.vercel/output && cp -R .vercel/output ../../.vercel/output",
+    "dev": "vp run betterzeriya:dev",
+    "dev:app": "npm run --workspace=betterzeriya dev",
+    "dev:app-server": "npm run --workspace=betterzeriya-server dev",
+    "betterzeriya:build": "npm run --workspace=saizeriya.js build && npm run --workspace=betterzeriya build && NODE=1 npm run --workspace=betterzeriya-server build",
+    "betterzeriya:build:node": "npm run betterzeriya:build",
+    "betterzeriya:build:vercel": "npm run --workspace=saizeriya.js build && VERCEL=1 npm run --workspace=betterzeriya build && mkdir -p .vercel && rm -rf .vercel/output && cp -R apps/betterzeriya/.vercel/output .vercel/output",
     "betterzeriya:start": "node apps/betterzeriya-server/docker-entry.mjs",
-    "build": "bun run betterzeriya:build",
+    "build": "npm run betterzeriya:build",
     "start": "HOST=localhost node apps/betterzeriya-server/docker-entry.mjs",
-    "cli": "bun --cwd packages/client cli.ts",
+    "cli": "node packages/client/dist/cli.mjs",
     "format": "vp fmt . --write",
     "format:check": "vp fmt . --check",
     "lint": "vp lint .",
@@ -35,5 +35,9 @@
   "peerDependencies": {
     "typescript": "^5"
   },
-  "packageManager": "bun@1.3.14"
+  "engines": {
+    "node": ">=24",
+    "npm": ">=11"
+  },
+  "packageManager": "npm@11.19.0"
 }
