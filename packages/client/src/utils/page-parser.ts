@@ -35,8 +35,18 @@ export class PageParser {
     return Number.parseInt(this.getInputValue('input[id="shop-id"]', 'Shop ID'), 10)
   }
 
+  getOptionalShopId(): number | undefined {
+    const value = this.getOptionalInputValue('input[id="shop-id"]')
+    return value === undefined ? undefined : Number.parseInt(value, 10)
+  }
+
   getTableNo(): number {
     return Number.parseInt(this.getInputValue('input[id="table-no"]', 'Table number'), 10)
+  }
+
+  getOptionalTableNo(): number | undefined {
+    const value = this.getOptionalInputValue('input[id="table-no"]')
+    return value === undefined ? undefined : Number.parseInt(value, 10)
   }
 
   getToken(): string | undefined {

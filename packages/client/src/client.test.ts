@@ -3,6 +3,29 @@ import mockServer, { Server } from '../../server/src/main'
 import { createClient } from './client'
 
 describe('createClient', () => {
+  it('supports a saizeriya4 QR page served without a redirect', async () => {
+    const html = `
+      <form id="frm_ctrl" class="menu-page" action="./?next-action">
+        <input id="shop-id" value="525" />
+        <input id="table-no" value="51" />
+        <input id="number" value="2" />
+      </form>
+    `
+    const client = await createClient({
+      qrURLSource: 'https://example.com/saizeriya4/?session-token',
+      fetchSource: () => new Response(html),
+    })
+
+    expect(client.getState()).toMatchObject({
+      baseURL: 'https://example.com/saizeriya4/',
+      nextId: 'next-action',
+      shopId: 525,
+      tableNo: 51,
+      peopleCount: 2,
+      pageKind: 'menu',
+    })
+  })
+
   it('Should create a client', async () => {
     const client = await createClient({
       qrURLSource: 'http://example.com/saizeriya3/qr',

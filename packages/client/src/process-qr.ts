@@ -5,12 +5,14 @@ export const processQR = async (qrURL: string, fetch: typeof globalThis.fetch) =
     redirect: 'manual',
   })
   const firstLocation = qrResponse.headers.get('location')
-  if (!firstLocation) {
-    throw new Error('No redirect location found')
-  }
-  const nextLocation = new URL(firstLocation, qrURL)
+  // saizeriya2/3 QR URLs return a redirect. saizeriya4 opens the order
+  // page directly, so its response itself is the first page to parse.
+  const nextLocation = new URL((firstLocation ?? qrResponse.url) || qrURL, qrURL)
+  const pageHTML = firstLocation
+    ? await fetch(nextLocation.toString()).then((response) => response.text())
+    : await qrResponse.text()
 
-  const parser = new PageParser(await fetch(nextLocation.toString()).then((r) => r.text()))
+  const parser = new PageParser(pageHTML)
 
   return {
     id: parser.getNextActionId(),
