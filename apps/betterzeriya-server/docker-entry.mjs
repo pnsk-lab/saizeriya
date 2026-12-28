@@ -24,8 +24,9 @@ const start = (name, command, args, env) => {
   })
   const pipeLog = (stream, writer) => {
     let pending = ''
+    stream.setEncoding('utf8')
     stream.on('data', (chunk) => {
-      pending += chunk.toString()
+      pending += chunk
       const lines = pending.split(/\r?\n/)
       pending = lines.pop() ?? ''
       for (const line of lines) {
